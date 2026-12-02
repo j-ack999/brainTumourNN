@@ -2,3 +2,5 @@ cleaned/
 Training/ 
 Testing/ 
 *.pth
+uncleaned/ 
+__pycache__/
