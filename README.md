@@ -11,6 +11,10 @@ The first dataset that I have looked at is https://www.kaggle.com/datasets/masou
  - This has been done to help the optimisation step later on. It may give better accuracy in the weight update steps since we are centered around zero.
 
 
+ Sanity Check - 02/12/26
+ The sanity check has passed and this can be confirmed using the function. The initial starting loss is 1.373 (approximately equal to ln(4)) which means the untrained network spreads its guesses for the type of tumour evenly across the four classes. Additionally, the starting accuracy is equal to that of pure chance. In the tested batch, I used 32 images, therefore spread across the four classes I was expecting approximately 32/4 = 8 images belonging to each class as a guess. My result was 7 and then 12 when I ran this the second time. Also, as the loss falls, the accuracy increases.
+
+
 For reference when programming: 
 
 Training Folder has 5600 images which is split up between 4 classes giving 1400 images in each class
@@ -27,6 +31,9 @@ https://pillow.readthedocs.io/en/stable/reference/Image.html
 https://docs.pytorch.org/docs/2.15/data.html
 https://literaryno4.github.io/cs231n-assignments-note5-Convolutional-neural-network.html/
 https://vinesmsuic.github.io/cnn2/
+https://docs.pytorch.org/tutorials/beginner/basics/optimization_tutorial.html
+https://www.geeksforgeeks.org/python/division-operators-in-python/
+https://cs231n.github.io/neural-networks-3/#sanitycheck
 My own neural network projects done previous to this 
 
 <img width="640" height="480" alt="unnormalisedBatch" src="https://github.com/user-attachments/assets/11929ce3-a4d3-40d9-9b60-840f673c2ff8" />

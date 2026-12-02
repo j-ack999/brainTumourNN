@@ -10,8 +10,14 @@ from collections import Counter
 from PIL import Image
 import numpy as np
 import matplotlib.pyplot as plt
+import time 
+import json
 
+# Imports from other python files
 from model_architecture import *
+from sanity_check import sanity_check
+from train import train
+from evaluation import evaluate
 
 
 #   #   #   #   #   #   #   #   #
@@ -59,7 +65,7 @@ class BrainTumourDataset(Dataset): # inherit from the dataset class which was im
             self.samples = []
             for class_name, idx in self.class_to_idx.items():
                 class_dir = os.path.join(split_dir ,class_name)
-                for fname in os.listdir(class_dir):
+                for fname in sorted(os.listdir(class_dir)):
                     path = os.path.join(class_dir, fname)
                     self.samples.append((path, idx))
 
@@ -85,6 +91,9 @@ class BrainTumourDataset(Dataset): # inherit from the dataset class which was im
 
 def main():
     # data_inspection() # **UNCOMMENT AND RUN AT EACH SESSION**
+
+    torch.manual_seed(SEED)
+
     full_train = BrainTumourDataset("cleaned", "Training", transform=transform)
     indices = list(range(len(full_train)))
     # list of labels
@@ -136,7 +145,7 @@ def main():
     images, batch_labels = next(dataiter)
 
     # show images
-    imshow(torchvision.utils.make_grid(images))
+    # imshow(torchvision.utils.make_grid(images))
     # print labels for the batch
     print(' '.join(f'{classes[batch_labels[j]]:5s}' for j in range(batch_size)))
 
@@ -157,13 +166,89 @@ def main():
         print(f"Shape of y: {y.shape} {y.dtype}") 
         break
 
-    from sanity_check import sanity_check
-    sanity_check(net,images,batch_labels, device)
+    
+    # sanity_check(net,images,batch_labels, device)
+    # sanity check passed 
     
 
+    ## Training of the Network ##
+    
+
+    # Define Hyperparameters: 
+    lr = 1e-3
+    epochs = 15
+    run_name = "run_005"
+
+
+    loss_fn = nn.CrossEntropyLoss()
+    optimiser = torch.optim.Adam(net.parameters(), lr=lr)
+
+
+    # set empty arrays for now so we can store the results, otherwise they'll just get replaced on each iteration
+    train_loss_running = []
+    train_accuracy_running = []
+
+    validation_loss_running = []
+    validation_accuracy_running = []
+
+    # constantly want to update these to get the best possible outcome saved 
+    best_val_acc = 0.0
+    best_val_epoch = 0
+
+
+    for i in range (epochs): 
+        start = time.perf_counter()
+        print(f"Epoch Number: {i+1} of {epochs}")
+
+        # get values from the functions
+        train_loss, train_accuracy = train(train_loader, net, loss_fn, optimiser, device, batch_size=batch_size) # this on its own trains one epoch, so loop it to run multiple 
+        val_loss, val_accuracy = evaluate(val_loader, net, loss_fn, device)
+
+        # store values in lists so they are not thrown away
+        validation_loss_running.append(val_loss)
+        validation_accuracy_running.append(val_accuracy)
+
+        train_loss_running.append(train_loss)
+        train_accuracy_running.append(train_accuracy)
+
+        if val_accuracy > best_val_acc:
+            best_val_acc = val_accuracy
+            best_val_epoch = i+1 
+            torch.save(net.state_dict(), f"{run_name}_best.pth") # hold the weights of the best epoch 
+
+        
+        with open(f"{run_name}_history.json", "w") as f:
+            json.dump({"train_loss": train_loss_running, "train_acc": train_accuracy_running, "val_loss": validation_loss_running, "val_acc": validation_accuracy_running, "best_epoch": best_val_epoch}, f)
 
 
 
+        epoch_time = time.perf_counter() - start
+        print(f"Epoch time: {epoch_time:.1f} s")
+
+
+    
+    epoch_range = range(1, epochs + 1)
+    fig, axes = plt.subplots(1, 2, figsize=(12, 5)) # the way this works is just like matlab 
+
+    axes[0].plot(epoch_range, train_loss_running, label="Train")
+    axes[0].plot(epoch_range, validation_loss_running, label="Validation")
+    axes[0].axvline(best_val_epoch, linestyle="--", color="grey", label="Best epoch")
+    axes[0].set_title("Loss")
+    axes[0].set_xlabel("Epoch Number")
+    axes[0].set_ylabel("Loss")
+    axes[0].legend()
+
+    axes[1].plot(epoch_range, train_accuracy_running, label="Train")
+    axes[1].plot(epoch_range, validation_accuracy_running, label="Validation")
+    axes[1].axvline(best_val_epoch, linestyle="--", color="grey", label="Best epoch")
+    axes[1].set_title("Accuracy")
+    axes[1].set_xlabel("Epoch Number")
+    axes[1].set_ylabel("Accuracy")
+    axes[1].legend()
+
+
+    plt.tight_layout()
+    plt.show()
 
 if __name__ == "__main__":
     main()
