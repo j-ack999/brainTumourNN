@@ -80,8 +80,7 @@ class BrainTumourDataset(Dataset): # inherit from the dataset class which was im
         
                  
 
-dataset = BrainTumourDataset("cleaned", "Training")
-print(dataset.class_to_idx)
+
 
 
 def main():
@@ -117,7 +116,7 @@ def main():
 
     # list of every class we have 
     classes = []
-    for i in dataset.class_to_idx:
+    for i in full_train.class_to_idx:
         classes.append(i)
 
         
@@ -144,7 +143,26 @@ def main():
 
     # pull in the defined network from the other file 
 
-    net = NeuralNetwork()
+    
+    
+
+    device = torch.accelerator.current_accelerator().type if torch.accelerator.is_available() else "cpu"
+    net = NeuralNetwork().to(device)
+    print(f"Using {device} device")
+
+    for X, y in val_loader: # X = images, y = labels!
+        print(f"Shape of X [N, C, H, W]: {X.shape}") # output is Shape of X [N, C, H, W]: torch.Size([32, 3, 256, 256])
+                                                 # what this really means is we have a batch of 32, with 3 colour channels (RGB)
+                                                 # and the image is 256 x 256 pixels 
+        print(f"Shape of y: {y.shape} {y.dtype}") 
+        break
+
+    from sanity_check import sanity_check
+    sanity_check(net,images,batch_labels, device)
+    
+
+
+
 
 
 if __name__ == "__main__":
