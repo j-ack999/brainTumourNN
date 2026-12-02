@@ -1,9 +1,9 @@
 # brainTumourNN
-Development of a colvolutional neural network capable of the classification (detection) of brain tumours from medical images
+Development of a convolutional neural network capable of the classification (detection) of brain tumours from medical images
 
 
 
-![alt text](image-1.png)
+![Training and validation curves](docs/image-1.png)
 
 This shows the loss and accuracy graphs between my train and validation sets, also showing the best overall epoch (epoch 12).
 - The best validation accuracy is about 93.2% at epoch 12 
