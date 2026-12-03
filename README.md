@@ -13,4 +13,15 @@ This shows the loss and accuracy graphs between my train and validation sets, al
 This graph was generated using the following hyperparameters: 
 - lr = 1e-3
 - epochs = 15 
-- batch_size = 32 
+- batch_size = 32
+ 
+ In an attempt to decrease the overfitting I implemented augmentation of the images. 
+
+ ![Training and validation curves](image.png)
+ 
+ This was generated with the following differences: 
+
+ - A new transform with augmentation sequence which involves a random horizontal flip and a random rotation, with a chance of 50% and an angle of 10 degrees respectively.
+ - Number of workers increased from 0 - 4. This resulted in an increase in training time from around 20.2 seconds per epoch to 9.8 seconds per epoch, which is a decrease of around 51.5%. 
+
+ The next fix for overfitting will be applying dropout 

@@ -43,7 +43,10 @@ def data_inspection():
 
 
 
+image_rotation = 10 # rotate each image 
+flip_probability = 0.5 # what is the probability that each image gets flipped horizontally 
 # more processing of the data
+
 transform = v2.Compose([
     v2.ToImage(),
     v2.ToDtype(torch.float32, scale=True),
@@ -53,7 +56,15 @@ transform = v2.Compose([
     # imagine black, its original (x) intensity is 0.0 - we normalise it,  0 - 0.5 / 0.5 = -1. 
     # imaging white, its original (x) intensity is 1.0 - we normalise it, 1 - 0.5 / 0.5 = 1
     # therefore now our pixel intensities have been transformed from [0,1], to [-1,1]
+])
 
+transform_with_augmentation = v2.Compose([
+
+    v2.ToImage(),
+    v2.RandomHorizontalFlip(p=flip_probability),
+    v2.RandomRotation(image_rotation),
+    v2.ToDtype(torch.float32, scale=True),
+    v2.Normalize((0.5, 0.5, 0.5), (0.5, 0.5, 0.5)) # mean and std = 0.5.    
 ])
 class BrainTumourDataset(Dataset): # inherit from the dataset class which was imported, then override the methods
         def __init__(self, root, split, transform=None): # prepares something that can be indexed over containing (path,label) for each image
@@ -95,6 +106,9 @@ def main():
     torch.manual_seed(SEED)
 
     full_train = BrainTumourDataset("cleaned", "Training", transform=transform)
+
+    augmentation_train = BrainTumourDataset("cleaned", "Training", transform=transform_with_augmentation)
+
     indices = list(range(len(full_train)))
     # list of labels
     labels = [label for path, label in full_train.samples] # for path, label in fulltrainsamples: labels.append(label)
@@ -111,15 +125,21 @@ def main():
 
     batch_size = 32
 
-    train_set = Subset(full_train, train_idx) # use full_train but only in the positions specified by train_idx 
+
+
+    use_augmentation = True
+
+    train_source = augmentation_train if use_augmentation else full_train # if use_augmentation is true then use the dataset that has been augmented
+
+    train_set = Subset(train_source, train_idx) # use train_source but only in the positions specified by train_idx 
     val_set = Subset(full_train, val_idx)
 
     # use of a validation set and a training set here is not trivial 
     # this is the standard of NN's since we want to test the network to tweak the architecture on a completely different set so the model does not learn from this data
 
 
-    train_loader = torch.utils.data.DataLoader(train_set, batch_size=batch_size, shuffle=True, num_workers=0)
-    val_loader = torch.utils.data.DataLoader(val_set, batch_size=batch_size, shuffle=False, num_workers=0)
+    train_loader = torch.utils.data.DataLoader(train_set, batch_size=batch_size, shuffle=True, num_workers=4, persistent_workers=True)
+    val_loader = torch.utils.data.DataLoader(val_set, batch_size=batch_size, shuffle=False, num_workers=4, persistent_workers=True)
     # no need to shuffle the validation set 
     # note that running trainset[i] gives us (image_tensor, label)
 
@@ -176,8 +196,8 @@ def main():
 
     # Define Hyperparameters: 
     lr = 1e-3
-    epochs = 15
-    run_name = "run_005"
+    epochs = 25
+    run_name = "run_008"
 
 
     loss_fn = nn.CrossEntropyLoss()
@@ -230,6 +250,7 @@ def main():
     epoch_range = range(1, epochs + 1)
     fig, axes = plt.subplots(1, 2, figsize=(12, 5)) # the way this works is just like matlab 
 
+    # plot the data overlayed
     axes[0].plot(epoch_range, train_loss_running, label="Train")
     axes[0].plot(epoch_range, validation_loss_running, label="Validation")
     axes[0].axvline(best_val_epoch, linestyle="--", color="grey", label="Best epoch")

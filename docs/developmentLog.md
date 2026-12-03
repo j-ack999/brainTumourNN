@@ -7,6 +7,9 @@ Dated notes and reasoning behind the project, moved here from the README so the 
 The first step of this project is going to be picking an appropriate dataset. I will be choosing a classification dataset, meaning that I am not concerned with the location of the brain tumour (a segmentation problem). Instead, I am purely interested in whether there is a brain tumour or not, and the type of tumour if it exists.
 
 The first dataset that I have looked at is https://www.kaggle.com/datasets/masoudnickparvar/brain-tumor-mri-dataset, however, it contains a mix of different anatomical planes which might result in bias from the network. Also, the data has the large majority of the no tumour dataset in the axial view, whereas the other sets, like the meningioma folder in the testing set, contains largely sagittal plane images. The readme section of this conveniently contains a python script that is used in the preprocessing of the data to crop the images so they are all the same, which I will be using since this will save me a lot of time 
+Data reference
+
+The Training folder has 5,600 images, split between 4 classes, giving 1,400 images in each class. It is split by index (not into separate folders) into training and validation subsets of 4,480 and 1,120 images respectively.
 
 Transformation of Data
  - Pixel intensities have been shifted from ranging from [0,1] now to [-1,1]
@@ -21,9 +24,8 @@ CS231n architecture
 
 The sanity check has passed and this can be confirmed using the function. The initial starting loss is 1.373 (approximately equal to ln(4)) which means the untrained network spreads its guesses for the type of tumour evenly across the four classes. Additionally, the starting accuracy is equal to that of pure chance. In the tested batch, I used 32 images, therefore spread across the four classes I was expecting approximately 32/4 = 8 images belonging to each class as a guess. My result was 7 and then 12 when I ran this the second time. Also, as the loss falls, the accuracy increases.
 
-Data reference
-
-The Training folder has 5,600 images, split between 4 classes, giving 1,400 images in each class. It is split by index (not into separate folders) into training and validation subsets of 4,480 and 1,120 images respectively.
+03/12/26: Look into the overfitting problem
+Large amounts of overfitting can be seen from the output graphs. The loss drops consistently decreasing after around epoch 4 but the accuracy increases to 100% which is a clear sign of overfitting. The first thing I'm looking into is data augmentation to see if this can stop the model from overfitting. I intend to flip the images and rotate them through a small angle. This is to ensure the model is genuinely learning how each type of tumour looks and not just picking up on general features of the brain to make decisions.
 
 Other resources used
 https://docs.pytorch.org/vision/main/generated/torchvision.datasets.ImageFolder.html
@@ -33,3 +35,4 @@ https://pillow.readthedocs.io/en/stable/reference/Image.html
 https://docs.pytorch.org/docs/2.15/data.html
 https://vinesmsuic.github.io/cnn2/
 https://www.geeksforgeeks.org/python/division-operators-in-python/
+https://aws.amazon.com/what-is/overfitting/?googsrc=ai-uk <- Great resource to help diagnose overfitting and understand methods of decreasing it
