@@ -167,7 +167,7 @@ def main():
     # show images
     # imshow(torchvision.utils.make_grid(images))
     # print labels for the batch
-    print(' '.join(f'{classes[batch_labels[j]]:5s}' for j in range(batch_size)))
+    # print(' '.join(f'{classes[batch_labels[j]]:5s}' for j in range(batch_size)))
 
 
     # pull in the defined network from the other file 
@@ -179,12 +179,12 @@ def main():
     net = NeuralNetwork().to(device)
     print(f"Using {device} device")
 
-    for X, y in val_loader: # X = images, y = labels!
-        print(f"Shape of X [N, C, H, W]: {X.shape}") # output is Shape of X [N, C, H, W]: torch.Size([32, 3, 256, 256])
-                                                 # what this really means is we have a batch of 32, with 3 colour channels (RGB)
-                                                 # and the image is 256 x 256 pixels 
-        print(f"Shape of y: {y.shape} {y.dtype}") 
-        break
+    # for X, y in val_loader: # X = images, y = labels!
+    #     print(f"Shape of X [N, C, H, W]: {X.shape}") # output is Shape of X [N, C, H, W]: torch.Size([32, 3, 256, 256])
+    #                                              # what this really means is we have a batch of 32, with 3 colour channels (RGB)
+    #                                              # and the image is 256 x 256 pixels 
+    #     print(f"Shape of y: {y.shape} {y.dtype}") 
+    #     break
 
     
     # sanity_check(net,images,batch_labels, device)
@@ -196,8 +196,8 @@ def main():
 
     # Define Hyperparameters: 
     lr = 1e-3
-    epochs = 25
-    run_name = "run_008"
+    epochs = 2
+    run_name = "run_009"
 
 
     loss_fn = nn.CrossEntropyLoss()
