@@ -22,6 +22,7 @@ This graph was generated using the following hyperparameters:
  This was generated with the following differences: 
 
  - A new transform with augmentation sequence which involves a random horizontal flip and a random rotation, with a chance of 50% and an angle of 10 degrees respectively.
- - Number of workers increased from 0 - 4. This resulted in an increase in training time from around 20.2 seconds per epoch to 9.8 seconds per epoch, which is a decrease of around 51.5%. 
+ - Number of workers increased from 0 - 4. This resulted in an increase in training time from around 20.2 seconds per epoch to 9.8 seconds per epoch, which is a decrease of around 51.5%.
+ - Number of epochs has increased from 15 to 25
 
  The next fix for overfitting will be applying dropout 
