@@ -4,11 +4,13 @@ import torch
 from torch import nn
 import torch.nn.functional as F
 
+dropout_probability = 0.5 
 class NeuralNetwork(nn.Module): # inherit the methods from the nn.Module class
 
     def __init__(self):
         super().__init__()
         self.flatten = nn.Flatten()
+        self.dropout = nn.Dropout(p=dropout_probability)
 
         # First Layer #
         self.conv1 = nn.Conv2d(3, 16, 3, padding=1) # PARAMETERS: (in_channels, out_channels, kernel_size, padding)
@@ -50,8 +52,8 @@ class NeuralNetwork(nn.Module): # inherit the methods from the nn.Module class
         x = self.pool3(F.relu(self.conv3(x)))
         x = self.pool4(F.relu(self.conv4(x)))
         x = self.flatten(x)
-        x = F.relu(self.fc1(x))
-        x = F.relu(self.fc2(x))
+        x = self.dropout(F.relu(self.fc1(x))) # apply dropout after relu to set neurones to zero after they may have been activated
+        x = self.dropout(F.relu(self.fc2(x)))
         x = self.fc3(x) 
         return x
 
