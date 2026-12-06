@@ -25,7 +25,7 @@ def evaluate(loader, net, loss_fn, device):
 
     test_loss /= num_batches
     correct /= size
-    print(f"Validation: \n Accuracy: {(100*correct):>0.1f}%, \n Avg loss: {test_loss:>8f} \n")
+    print(f"Evaluation: \n Accuracy: {(100*correct):>0.1f}%, \n Avg loss: {test_loss:>8f} \n")
     # print(all_labels)
 
 

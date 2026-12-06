@@ -69,9 +69,20 @@ The following data was also recorded about the two runs:
 | Macro avg    | 0.958 | 0.958 | 0.958 | 1120 |
 | Weighted avg | 0.958 | 0.958 | 0.958 | 1120 |
 
+Test Set Evaluation - 400 images per class 
 
+- **Accuracy:** 90.8%
+- **Average loss:** 0.834
 
-
+| Class      | Precision | Recall | F1-score | Support |
+|------------|:---------:|:------:|:--------:|:-------:|
+| Glioma     | 0.965 | 0.750 | 0.844 | 400 |
+| Meningioma | 0.877 | 0.910 | 0.893 | 400 |
+| No tumour  | 0.863 | 0.993 | 0.923 | 400 |
+| Pituitary  | 0.947 | 0.980 | 0.963 | 400 |
+| **Accuracy**     |  |  | **0.908** | 1600 |
+| Macro avg    | 0.913 | 0.908 | 0.906 | 1600 |
+| Weighted avg | 0.913 | 0.908 | 0.906 | 1600 |
 
 
 Other resources used

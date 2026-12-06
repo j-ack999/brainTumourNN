@@ -196,8 +196,8 @@ def main():
 
     # Define Hyperparameters: 
     lr = 1e-3
-    epochs = 40
-    run_name = "run_testing"
+    epochs = 5
+    run_name = "run_startup"
 
 
     loss_fn = nn.CrossEntropyLoss()
