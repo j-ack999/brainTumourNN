@@ -27,7 +27,7 @@ The sanity check has passed and this can be confirmed using the function. The in
 03/12/26: Look into the overfitting problem
 Large amounts of overfitting can be seen from the output graphs. The loss drops consistently decreasing after around epoch 4 but the accuracy increases to 100% which is a clear sign of overfitting. The first thing I'm looking into is data augmentation to see if this can stop the model from overfitting. I intend to flip the images and rotate them through a small angle. This is to ensure the model is genuinely learning how each type of tumour looks and not just picking up on general features of the brain to make decisions.
 
-05/12/25 overfitting still
+05/12/26 overfitting still
 - data augmentation and dropout are now applied 
 
 ![alt text](image-2.png)
