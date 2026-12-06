@@ -143,7 +143,7 @@ def main():
     # no need to shuffle the validation set 
     # note that running trainset[i] gives us (image_tensor, label)
 
-    # list of every class we have 
+    # list of every class we have (all four)
     classes = []
     for i in full_train.class_to_idx:
         classes.append(i)
@@ -196,8 +196,8 @@ def main():
 
     # Define Hyperparameters: 
     lr = 1e-3
-    epochs = 2
-    run_name = "run_009"
+    epochs = 40
+    run_name = "run_010_40_epochs"
 
 
     loss_fn = nn.CrossEntropyLoss()
@@ -222,7 +222,7 @@ def main():
 
         # get values from the functions
         train_loss, train_accuracy = train(train_loader, net, loss_fn, optimiser, device, batch_size=batch_size) # this on its own trains one epoch, so loop it to run multiple 
-        val_loss, val_accuracy = evaluate(val_loader, net, loss_fn, device)
+        val_loss, val_accuracy, _, _ = evaluate(val_loader, net, loss_fn, device)
 
         # store values in lists so they are not thrown away
         validation_loss_running.append(val_loss)
@@ -269,7 +269,24 @@ def main():
 
 
     plt.tight_layout()
+    
+
+
+
+    # Confusion Matrix
+    net.load_state_dict(torch.load(f"{run_name}_best.pth", weights_only=True)) # load the best epoch of the current run to compute the confusion matrix of 
+    _, _, ground_truth, predicted_outcome = evaluate(val_loader, net, loss_fn, device)
+
+
+
+    # net.load_state_dict(torch.load("run_006_best.pth", weights_only=True))
+    from sklearn.metrics import ConfusionMatrixDisplay, classification_report
+    ConfusionMatrixDisplay.from_predictions(ground_truth, predicted_outcome, display_labels=classes)
     plt.show()
+
+    print(classification_report(ground_truth, predicted_outcome, target_names=classes, digits=3))
+
+    
 
 if __name__ == "__main__":
     main()

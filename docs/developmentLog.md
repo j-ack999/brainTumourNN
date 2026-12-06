@@ -27,6 +27,53 @@ The sanity check has passed and this can be confirmed using the function. The in
 03/12/26: Look into the overfitting problem
 Large amounts of overfitting can be seen from the output graphs. The loss drops consistently decreasing after around epoch 4 but the accuracy increases to 100% which is a clear sign of overfitting. The first thing I'm looking into is data augmentation to see if this can stop the model from overfitting. I intend to flip the images and rotate them through a small angle. This is to ensure the model is genuinely learning how each type of tumour looks and not just picking up on general features of the brain to make decisions.
 
+05/12/25 overfitting still
+- data augmentation and dropout are now applied 
+
+![alt text](image-2.png)
+- 25 epochs with a dropout probability of p=0.50
+
+
+The final parameters have now been decided to prevent overfitting, this has been decided using confusion matrices and comparing the data distributions. 
+
+40 Epochs with a dropout probability of 0.3: 
+![alt text](40_epochs_confusion_p0.3.png)
+
+40 Epochs with a dropout probability of 0.5: 
+![alt text](confusion_matrix_40_epochs.png)
+
+Interestingly it can be seen that with a dropout probability of 0.3, the amount false negatives for no tumour decresed from 18 to 9. This is a 50% reduction in the amount of brain tumours that were classed as no tumour, but were actually a tumour. The obvious choice here given the nature of the application of this neural network is to set p=0.3 to decrease the amount of false negatives as possible. 
+
+The following data was also recorded about the two runs: 
+**Run 009: dropout p = 0.5** (best epoch 37)
+
+| Class      | Precision | Recall | F1-score | Support |
+|------------|:---------:|:------:|:--------:|:-------:|
+| Glioma     | 0.958 | 0.975 | 0.966 | 280 |
+| Meningioma | 0.973 | 0.889 | 0.929 | 280 |
+| No tumour  | 0.938 | 0.979 | 0.958 | 280 |
+| Pituitary  | 0.958 | 0.982 | 0.970 | 280 |
+| **Accuracy**     |  |  | **0.956** | 1120 |
+| Macro avg    | 0.957 | 0.956 | 0.956 | 1120 |
+| Weighted avg | 0.957 | 0.956 | 0.956 | 1120 |
+
+**Run 010: dropout p = 0.3** (best epoch 23)
+
+| Class      | Precision | Recall | F1-score | Support |
+|------------|:---------:|:------:|:--------:|:-------:|
+| Glioma     | 0.967 | 0.943 | 0.955 | 280 |
+| Meningioma | 0.946 | 0.932 | 0.939 | 280 |
+| No tumour  | 0.968 | 0.971 | 0.970 | 280 |
+| Pituitary  | 0.952 | 0.986 | 0.968 | 280 |
+| **Accuracy**     |  |  | **0.958** | 1120 |
+| Macro avg    | 0.958 | 0.958 | 0.958 | 1120 |
+| Weighted avg | 0.958 | 0.958 | 0.958 | 1120 |
+
+
+
+
+
+
 Other resources used
 https://docs.pytorch.org/vision/main/generated/torchvision.datasets.ImageFolder.html
 https://github.com/mpirrall/pytorch-neural-network-tutorial-using-MNIST

@@ -4,7 +4,7 @@ import torch
 from torch import nn
 import torch.nn.functional as F
 
-dropout_probability = 0.5 
+dropout_probability = 0.3
 class NeuralNetwork(nn.Module): # inherit the methods from the nn.Module class
 
     def __init__(self):
